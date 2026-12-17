@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Consulting</title>
+<meta name="theme-color" content="#14213D">
+<meta name="description" content="Smart Consulting : suivi des dossiers de crédit, pièces à fournir, simulateur et documents. Fonctionne sans internet.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Smart Consulting">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8eef6);--mut:light-dark(#4d5f75,#9fb0c4);--sky:light-dark(#d5dcec,#2a3d66);--skyd:#14213D;--or:light-dark(#B8913A,#D9B566);--navy:#14213D;--card:light-dark(#f3f8fc,#12243a);--line:light-dark(#d6e4ef,#24405e);--ok:light-dark(#137a43,#5fd39a);--ko:light-dark(#c4410c,#ff9a5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:lining-nums}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.08;margin:0}
+h1{font-size:clamp(28px,6vw,46px);font-weight:700}
+h2{font-size:clamp(22px,4vw,30px);font-weight:600;margin-bottom:6px}
+h3{font-size:18px;font-weight:600}
+.band{padding-block:clamp(20px,4vw,44px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--skyd);color:#f4f1ea}
+.logo{margin:0;line-height:0}.logo svg{width:min(340px,80vw);height:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+header .sub{margin:8px 0 18px;font-size:15px;opacity:.85}
+.demo{display:inline-block;background:#10223a;color:#fff;font-size:13px;padding:3px 10px;border-radius:99px;margin-bottom:10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:rgba(255,255,255,.08);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font:600 clamp(22px,4.5vw,32px)/1.1 "Playfair Display",Georgia,serif}
+.kpi span{font-size:13px}
+.kpi.hot b{color:#D9B566}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto;display:flex;gap:4px;padding:6px max(5vw,12px)}
+nav button{flex:none;border:0;background:none;color:var(--mut);font:600 15px Inter,sans-serif;padding:12px;border-radius:10px;cursor:pointer;min-height:44px}
+nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+section[hidden]{display:none}
+.lead{color:var(--mut);margin:0 0 18px;max-width:70ch}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chips button{border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px Inter,sans-serif;padding:8px 14px;border-radius:99px;cursor:pointer;min-height:40px}
+.chips button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+:root[data-theme=dark] .chips button[aria-pressed=true]{background:var(--or);color:var(--navy)}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:22px}
+.step{background:var(--card);border-radius:12px;padding:10px 8px;text-align:center;font-size:13px;border-top:4px solid var(--line)}
+.step b{display:block;font:600 24px "Playfair Display",Georgia,serif}
+.step.on{border-top-color:var(--or)}
+@media(max-width:620px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.list{display:grid;gap:8px}
+.mi{display:block;width:100%;text-align:left;background:var(--card);border:2px solid transparent;border-radius:14px;padding:12px 14px;cursor:pointer;color:var(--ink);font:inherit}
+.mi[aria-pressed=true]{border-color:var(--or)}
+.mi .r{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.mi small{color:var(--mut);font-size:13px}
+.tag{font-size:13px;background:var(--sky);color:var(--ink);border-radius:99px;padding:1px 9px;white-space:nowrap}
+.tag.o{background:var(--or);color:var(--navy)}
+.panel{background:var(--card);border-radius:16px;padding:18px}
+.panel h3{margin-bottom:4px}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:12px 0}
+.meta div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--mut)}
+.meta b{display:block;color:var(--ink);font-size:15px}
+.next{background:var(--bg);border-left:4px solid var(--or);border-radius:8px;padding:8px 12px;font-size:14px;margin:10px 0}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;background:var(--or)}
+.chk{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--or);flex:none}
+.pay{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.pay span{font-size:14px;padding:6px 12px;border-radius:99px;background:var(--bg);border:1px solid var(--line)}
+.pay .y{color:var(--ok);border-color:currentColor}
+.pay .n{color:var(--ko);border-color:currentColor}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend{font:600 17px "Playfair Display",Georgia,serif;margin-bottom:8px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+label.inl{display:flex;align-items:center;gap:10px;color:var(--ink)}
+label.inl input{width:22px;height:22px;min-height:0;accent-color:var(--or)}
+input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0}
+.res div{background:var(--card);border-radius:14px;padding:12px 14px}
+.res b{display:block;font:600 clamp(20px,4vw,28px)/1.15 "Playfair Display",Georgia,serif}
+.res span{font-size:13px;color:var(--mut)}
+.res .acc b{color:var(--or)}
+.big{background:var(--navy);color:#fff;color:var(--bg);border-radius:16px;padding:18px;margin:18px 0;display:grid;gap:4px}
+.big b{font:700 clamp(28px,6vw,44px)/1.05 "Playfair Display",Georgia,serif}
+.big.bad{background:var(--ko);color:#fff}
+.big.good{background:var(--ok);color:#fff}
+.gauge{height:16px;border-radius:99px;background:var(--line);position:relative;margin:8px 0 4px;overflow:hidden}
+.gauge i{position:absolute;inset:0 auto 0 0;background:light-dark(#14213D,#8fa6d1)}
+.gauge s{position:absolute;top:0;bottom:0;width:3px;background:var(--or)}
+.rows{display:grid;gap:8px;margin-top:8px}
+.row{display:grid;grid-template-columns:9em minmax(0,1fr) 7.5em;gap:10px;align-items:center;font-size:14px}
+.row .t{height:18px;background:var(--line);border-radius:6px;overflow:hidden}
+.row .t i{display:block;height:100%;background:light-dark(#14213D,#8fa6d1)}
+.row.m .t i{background:var(--or)}
+.row em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:480px){.row{grid-template-columns:6.5em minmax(0,1fr) 6.5em;font-size:13px}}
+.verd{display:grid;gap:8px;margin-top:12px}
+.v{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;background:var(--card);border-left:5px solid var(--ok)}
+.v.bad{border-left-color:var(--ko)}
+.v small{color:var(--mut);font-size:13px;width:100%}
+.btn{border:0;background:var(--or);color:var(--navy);font:600 15px Inter,sans-serif;padding:12px 18px;border-radius:12px;cursor:pointer;min-height:44px}
+.btn.g{background:var(--ink);color:var(--bg)}
+.doc{background:light-dark(#fff,#0f1e31);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,3vw,32px);white-space:pre-wrap;font:15px/1.6 Inter,sans-serif;max-height:70vh;overflow:auto}
+.packs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td:last-child{white-space:nowrap;text-align:right}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+.warn{background:light-dark(#fff3ea,#3a2412);border-radius:12px;padding:12px 14px;font-size:14px;margin:14px 0}
+.hr{height:1px;background:var(--line);margin:28px 0}
+.sp{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:12px 0}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.s{opacity:1}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn.del{background:none;color:var(--ko);border:1px solid currentColor}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.tog{border:1px solid var(--line);background:var(--bg);font:500 14px Inter,sans-serif;padding:8px 12px;border-radius:99px;cursor:pointer;min-height:40px;color:var(--ko)}
+.tog[aria-pressed=true]{color:var(--ok);border-color:currentColor}
+.empty{background:var(--card);border-radius:16px;padding:clamp(20px,4vw,40px);text-align:center}
+.empty svg{width:72px;height:72px}
+#fm{border:2px solid var(--or)}
+#fm[hidden],.hid{display:none}
+.st{font-size:14px;opacity:.85;margin:6px 0 16px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1 class="logo"><span class="sr">Smart Consulting</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 80" aria-hidden="true"><g transform="translate(0 8)"><circle cx="32" cy="32" r="30" fill="#22335a"/><circle cx="32" cy="32" r="25" fill="none" stroke="#D9B566" stroke-width="1.6"/><text x="32" y="41" text-anchor="middle" font-family="Playfair Display,serif" font-weight="700" font-size="25" fill="#D9B566">SC</text></g><text x="80" y="44" font-family="Playfair Display,serif" font-weight="700" font-size="31" fill="#fff">SMART</text><text x="81" y="64" font-family="Playfair Display,serif" font-weight="600" font-size="12.5" letter-spacing="3.6" fill="#D9B566">CONSULTING</text></svg></h1>
+  <p class="st" id="st">Chargement de tes dossiers…</p>
+  <div class="kpis" id="kpis"></div>
+</div></header>
+
+<nav role="tablist" id="tabs">
+  <button role="tab" data-t="dossiers" aria-selected="true">Dossiers</button>
+  <button role="tab" data-t="pieces" aria-selected="false">Pièces</button>
+  <button role="tab" data-t="simu" aria-selected="false">Simulateur</button>
+  <button role="tab" data-t="part" aria-selected="false">Particuliers</button>
+  <button role="tab" data-t="ent" aria-selected="false">Entreprises</button>
+  <button role="tab" data-t="promo" aria-selected="false">Promoteurs</button>
+  <button role="tab" data-t="docs" aria-selected="false">Documents</button>
+  <button role="tab" data-t="offres" aria-selected="false">Offres et tarifs</button>
+  <button role="tab" data-t="regl" aria-selected="false">Sauvegarde</button>
+</nav>
+
+<main>
+<!-- DOSSIERS -->
+<section id="dossiers" class="band"><div class="wrap">
+  <div class="sp" style="justify-content:space-between"><h2 style="margin:0">Tes dossiers</h2><button class="btn" id="new" type="button">+ Nouveau dossier</button></div>
+  <form class="panel" id="fm" hidden>
+    <h3 id="fm_t" style="margin-bottom:12px">Nouveau dossier</h3>
+    <div class="form">
+      <label>Nom du client<input id="f_c" type="text" required placeholder="Ex. Karim Alaoui"></label>
+      <label>Catégorie<select id="f_seg"><option value="part">Particulier</option><option value="ent">Entreprise</option><option value="promo">Promoteur / BTP</option></select></label>
+      <label id="f_profl">Profil<select id="f_prof"></select></label>
+      <label>Type de crédit<select id="f_typ"></select></label>
+      <label>Description courte<input id="f_det" type="text" placeholder="Ex. Enseignant · logement de 650 000 DH"></label>
+      <label>Montant demandé (DH)<input id="f_mt" type="number" inputmode="decimal" min="0"></label>
+      <label>Honoraires (DH)<input id="f_px" type="number" inputmode="decimal" min="0"></label>
+      <label>Délai prévu<input id="f_d" type="text" placeholder="Ex. 15 j"></label>
+      <label>Étape<select id="f_e"></select></label>
+      <label>Prochaine action<input id="f_nx" type="text" placeholder="Ex. Relancer pour le compromis"></label>
+    </div>
+    <div class="acts"><button class="btn" type="submit" id="f_ok">Enregistrer</button><button class="btn ghost" type="button" id="f_x">Annuler</button></div>
+  </form>
+  <div class="chips" id="filt"></div>
+  <div class="steps" id="steps"></div>
+  <div class="grid">
+    <div class="list" id="list"></div>
+    <div class="panel" id="detail"></div>
+  </div>
+  <p class="note">Tes dossiers sont enregistrés dans ton compte, dans un espace privé : toi seul peux les voir. N'y mets pas de copies de CIN ou de relevés, seulement le suivi.</p>
+</div></section>
+
+<!-- PIECES -->
+<section id="pieces" class="band" hidden><div class="wrap">
+  <h2>Pièces à fournir</h2>
+  <p class="lead">Choisis le type de crédit et, pour un particulier, son profil. La liste se compose toute seule ; envoie-la au client en un clic.</p>
+  <div class="chips" id="pc_seg"></div>
+  <div class="sp">
+    <label style="flex:1 1 260px">Type de crédit<select id="pc_typ"></select></label>
+    <label style="flex:1 1 220px" id="pc_profl">Profil de l'emprunteur<select id="pc_prof"></select></label>
+    <label style="flex:1 1 200px">Nom du client (pour le message)<input id="pc_nom" type="text" value="" placeholder="Ex. M. Alaoui"></label>
+  </div>
+  <div class="packs" id="pc_list"></div>
+  <div class="sp"><button class="btn" id="pc_copy" type="button">Copier le message pour le client</button><span class="note" id="pc_n"></span></div>
+  <p class="note">Listes établies à partir des pratiques bancaires courantes au Maroc. Chaque banque peut demander des pièces en plus : confirme la liste avec la banque visée avant d'envoyer le dossier.</p>
+</div></section>
+
+<!-- SIMULATEUR -->
+<section id="simu" class="band" hidden><div class="wrap">
+  <h2>Simulateur de crédit</h2>
+  <p class="lead">Choisis le type de crédit : les champs et le mode de calcul s'adaptent (amortissable, leasing, facilité de caisse, crédit promoteur, caution). Les valeurs de départ sont des exemples à remplacer par l'offre de la banque.</p>
+  <div class="form">
+    <label style="grid-column:1/-1">Type de crédit<select id="s_typ"></select></label>
+    <label data-m="a l t p c"><span id="s_mtl">Montant emprunté (DH)</span><input id="s_mt" type="number" inputmode="decimal" min="0"></label>
+    <label data-m="a l t p">Taux annuel (%)<input id="s_tx" type="number" inputmode="decimal" step="0.05" min="0"></label>
+    <label data-m="a l">Durée (années)<input id="s_du" type="number" inputmode="decimal" step="0.5" min="0"></label>
+    <label data-m="t p c">Durée (mois)<input id="s_mo" type="number" inputmode="numeric" min="1"></label>
+    <label data-m="a">Périodicité<select id="s_per"><option value="12">Mensuelle</option><option value="4">Trimestrielle</option><option value="2">Semestrielle</option><option value="1">Annuelle</option></select></label>
+    <label data-m="a">Amortissement<select id="s_mode"><option value="c">Échéances constantes</option><option value="d">Capital constant (dégressif)</option></select></label>
+    <label data-m="a">Différé (mois, intérêts seuls)<input id="s_dif" type="number" inputmode="numeric" min="0"></label>
+    <label data-m="a">Assurance (% du capital par an)<input id="s_ass" type="number" inputmode="decimal" step="0.05" min="0"></label>
+    <label data-m="a l p">Frais de dossier (DH)<input id="s_fd" type="number" inputmode="decimal" min="0"></label>
+    <label data-m="l">Premier loyer majoré (% du bien)<input id="s_apl" type="number" inputmode="decimal" min="0"></label>
+    <label data-m="l">Valeur résiduelle (% du bien)<input id="s_vr" type="number" inputmode="decimal" step="0.5" min="0"></label>
+    <label data-m="t p">Utilisation moyenne (%)<input id="s_ut" type="number" inputmode="decimal" min="0" max="100"></label>
+    <label data-m="p">Commission d'engagement (% par an)<input id="s_ce" type="number" inputmode="decimal" step="0.05" min="0"></label>
+    <label data-m="c">Type de caution<select id="s_ct"><option value="def">Caution définitive</option><option value="rg">Caution de retenue de garantie</option><option value="av">Caution de restitution d'avance</option><option value="prov">Caution provisoire</option></select></label>
+    <label data-m="c"><span id="s_cpl">Montant de la caution (% du marché)</span><input id="s_cp" type="number" inputmode="decimal" step="0.5" min="0"></label>
+    <label data-m="c">Commission bancaire (% par an)<input id="s_cc" type="number" inputmode="decimal" step="0.1" min="0"></label>
+  </div>
+  <div class="big" id="s_big"></div>
+  <div class="res" id="s_res"></div>
+  <h3 id="s_bt">Répartition du coût</h3>
+  <div class="rows" id="s_rows"></div>
+  <div id="s_tw" style="margin-top:22px"><h3>Tableau d'amortissement (par année)</h3><div class="scroll"><table id="s_tab"></table></div></div>
+  <div class="sp"><button class="btn" id="s_copy" type="button">Copier la simulation pour le client</button></div>
+  <p class="note" id="s_note">Simulation indicative : le taux, l'assurance et les frais réels dépendent de la banque et du profil. Le coût total (TEG approché) inclut intérêts, assurance et frais de dossier.</p>
+</div></section>
+
+<!-- PARTICULIERS -->
+<section id="part" class="band" hidden><div class="wrap">
+  <h2>Capacité d'emprunt d'un particulier</h2>
+  <p class="lead">Crédit immobilier, consommation ou rachat de crédits. L'outil calcule le taux d'endettement, la durée possible selon l'âge, le reste à vivre et l'aide au logement.</p>
+  <fieldset><legend>L'emprunteur</legend><div class="form">
+    <label>Profil<select id="p_prof">
+      <option value="sal">Salarié du privé</option><option value="fon" selected>Fonctionnaire</option><option value="ret">Retraité</option><option value="lib">Profession libérale / commerçant</option><option value="mre">MRE</option></select></label>
+    <label>Âge<input id="p_age" type="number" inputmode="numeric" value="38"></label>
+    <label>Revenu net mensuel (DH)<input id="p_rev" type="number" inputmode="decimal" value="11000"></label>
+    <label>Revenu net du co-emprunteur (DH)<input id="p_rev2" type="number" inputmode="decimal" value="6000"></label>
+    <label>Autres revenus réguliers (DH/mois)<input id="p_aut" type="number" inputmode="decimal" value="0"></label>
+    <label>Mensualités des crédits en cours (DH)<input id="p_enc" type="number" inputmode="decimal" value="1200"></label>
+    <label>Loyer actuel (DH/mois)<input id="p_loy" type="number" inputmode="decimal" value="3000"></label>
+  </div></fieldset>
+  <fieldset><legend>Le crédit</legend><div class="form">
+    <label>Type de crédit<select id="p_typ"><option value="immo" selected>Crédit immobilier</option><option value="conso">Crédit consommation</option><option value="rachat">Rachat de crédits</option></select></label>
+    <label>Taux annuel (%)<input id="p_tx" type="number" inputmode="decimal" step="0.1" value="5.2"></label>
+    <label>Durée souhaitée (années)<input id="p_du" type="number" inputmode="numeric" value="25"></label>
+    <label>Assurance (% du capital par an)<input id="p_ass" type="number" inputmode="decimal" step="0.05" value="0.35"></label>
+    <label>Taux d'endettement maximum (%)<input id="p_te" type="number" inputmode="decimal" value="40"></label>
+    <label>Âge maximum en fin de crédit<input id="p_amax" type="number" inputmode="numeric" value="70"></label>
+  </div></fieldset>
+  <fieldset id="p_immo"><legend>Le bien (crédit immobilier)</legend><div class="form">
+    <label>Prix du logement TTC (DH)<input id="p_prix" type="number" inputmode="decimal" value="650000"></label>
+    <label>Apport personnel (DH)<input id="p_app" type="number" inputmode="decimal" value="60000"></label>
+    <label>Frais d'acquisition (% du prix)<input id="p_fr" type="number" inputmode="decimal" step="0.5" value="6"></label>
+    <label class="inl" style="align-self:end"><input id="p_aide" type="checkbox" checked>Premier logement, jamais aidé (aide directe au logement)</label>
+  </div></fieldset>
+  <fieldset id="p_rach" hidden><legend>Les crédits à racheter</legend><div class="form">
+    <label>Capital restant dû total (DH)<input id="p_crd" type="number" inputmode="decimal" value="180000"></label>
+  </div></fieldset>
+  <div class="big" id="p_big"></div>
+  <div class="res" id="p_res"></div>
+  <h3>Taux d'endettement après le crédit</h3>
+  <div class="gauge"><i id="p_g"></i><s id="p_gs"></s></div>
+  <div class="note" id="p_gt"></div>
+  <div class="warn" id="p_warn" hidden></div>
+  <p class="note">Le seuil de 40 % et les âges limites sont des pratiques bancaires courantes, qui varient selon la banque et le profil. L'aide directe au logement (programme 2024-2028) : 100 000 DH jusqu'à 300 000 DH TTC, 70 000 DH de 300 000 à 700 000 DH, à vérifier sur la plateforme officielle avant chaque dossier.</p>
+</div></section>
+
+<!-- ENTREPRISES -->
+<section id="ent" class="band" hidden><div class="wrap">
+  <h2>Simulateur de crédit entreprise</h2>
+  <div class="form">
+    <label>Montant emprunté (DH)<input id="c_mt" type="number" inputmode="decimal" value="800000"></label>
+    <label>Taux annuel (%)<input id="c_tx" type="number" inputmode="decimal" step="0.1" value="6.5"></label>
+    <label>Durée (années)<input id="c_du" type="number" inputmode="numeric" value="7"></label>
+  </div>
+  <div class="res" id="c_res"></div>
+  <div class="hr"></div>
+  <h2>Ratios de l'entreprise</h2>
+  <p class="lead">Les chiffres du bilan du client. L'outil indique ce qu'un comité de crédit va regarder.</p>
+  <div class="form">
+    <label>Chiffre d'affaires (DH)<input id="r_ca" type="number" inputmode="decimal" value="4200000"></label>
+    <label>EBE (DH)<input id="r_ebe" type="number" inputmode="decimal" value="520000"></label>
+    <label>CAF (DH)<input id="r_caf" type="number" inputmode="decimal" value="380000"></label>
+    <label>Capitaux propres (DH)<input id="r_cp" type="number" inputmode="decimal" value="900000"></label>
+    <label>Total bilan (DH)<input id="r_tb" type="number" inputmode="decimal" value="3100000"></label>
+    <label>Dettes financières actuelles (DH)<input id="r_df" type="number" inputmode="decimal" value="600000"></label>
+    <label>Annuités actuelles (DH/an)<input id="r_an" type="number" inputmode="decimal" value="110000"></label>
+  </div>
+  <div class="verd" id="r_res"></div>
+  <p class="note">Le nouveau crédit du simulateur est inclus. Seuils usuels donnés à titre indicatif.</p>
+</div></section>
+
+<!-- PROMOTEURS -->
+<section id="promo" class="band" hidden><div class="wrap">
+  <h2>Bilan d'opération immobilière</h2>
+  <p class="lead">La marge et le besoin de financement se recalculent à chaque chiffre. C'est la base du dossier crédit promoteur.</p>
+  <div class="form">
+    <label>Prix du terrain (DH)<input id="b_ter" type="number" inputmode="decimal" value="2500000"></label>
+    <label>Frais d'acquisition (%)<input id="b_fa" type="number" inputmode="decimal" value="6"></label>
+    <label>Surface plancher (m²)<input id="b_sp" type="number" inputmode="decimal" value="1800"></label>
+    <label>Coût construction (DH/m²)<input id="b_cc" type="number" inputmode="decimal" value="3000"></label>
+    <label>Études, BET, autorisations (% constr.)<input id="b_et" type="number" inputmode="decimal" value="8"></label>
+    <label>Imprévus (% constr.)<input id="b_imp" type="number" inputmode="decimal" value="5"></label>
+    <label>Surface vendable (m²)<input id="b_sv" type="number" inputmode="decimal" value="1500"></label>
+    <label>Prix de vente (DH/m²)<input id="b_pv" type="number" inputmode="decimal" value="9000"></label>
+    <label>Commercialisation (% CA)<input id="b_com" type="number" inputmode="decimal" value="3"></label>
+    <label>Frais financiers (DH)<input id="b_ff" type="number" inputmode="decimal" value="350000"></label>
+    <label>Fonds propres du promoteur (DH)<input id="b_fp" type="number" inputmode="decimal" value="3000000"></label>
+  </div>
+  <div class="res" id="b_res"></div>
+  <h3>Où va l'argent</h3>
+  <div class="rows" id="b_rows"></div>
+  <p class="note">Pourcentages indicatifs : chaque banque a ses exigences.</p>
+</div></section>
+
+<!-- DOCUMENTS -->
+<section id="docs" class="band" hidden><div class="wrap">
+  <h2>Documents générés</h2>
+  <p class="lead">Choisis le dossier et le document. Le texte se remplit tout seul ; copie-le dans Word ou WhatsApp.</p>
+  <div class="sp">
+    <label style="flex:1 1 220px">Dossier<select id="d_cli"></select></label>
+    <label style="flex:1 1 220px">Document<select id="d_typ"><option value="lettre">Lettre de mission</option><option value="fiche">Fiche de synthèse pour la banque (particulier)</option><option value="pieces">Liste des pièces à envoyer au client</option></select></label>
+    <button class="btn" id="d_copy" type="button">Copier le texte</button>
+  </div>
+  <div class="doc" id="d_doc"></div>
+  <p class="note">Modèles à faire relire par un juriste avant la première utilisation. La fiche de synthèse reprend les chiffres de l'onglet Particuliers.</p>
+</div></section>
+
+<!-- OFFRES -->
+<section id="offres" class="band" hidden><div class="wrap">
+  <h2>Tes offres et tarifs</h2>
+  <p class="lead">Prix indicatifs à valider sur le marché avant de démarrer.</p>
+  <div class="packs" id="packs"></div>
+  <div class="warn"><b>Particuliers : attention au cadre légal.</b> L'intermédiation en crédit (surtout la consommation) est encadrée par la loi 103-12 et Bank Al-Maghrib. Reste payé par le client pour du conseil, sans commission bancaire, et fais valider ton statut par un avocat avant de lancer l'offre 3.</div>
+  <div class="hr"></div>
+  <h2>Texte LinkedIn « À propos »</h2>
+  <div class="doc" id="li"></div>
+  <div class="sp"><button class="btn g" id="li_copy" type="button">Copier le texte</button></div>
+</div></section>
+
+<!-- REGLAGES -->
+<section id="regl" class="band" hidden><div class="wrap">
+  <h2>Sauvegarde et réglages</h2>
+  <p class="lead">Tes dossiers sont enregistrés uniquement dans ce téléphone, même sans internet. Fais une sauvegarde chaque semaine et garde le fichier en lieu sûr (WhatsApp à toi-même, Google Drive, e-mail).</p>
+  <div class="panel">
+    <h3 style="margin-bottom:6px">Sauvegarder mes dossiers</h3>
+    <p id="bk_info" style="color:var(--mut);margin:0 0 12px"></p>
+    <div class="sp"><button class="btn" type="button" id="bk_share">Envoyer la sauvegarde (WhatsApp, Drive…)</button><button class="btn ghost" type="button" id="bk_dl">Télécharger le fichier</button></div>
+  </div>
+  <div class="panel">
+    <h3 style="margin-bottom:6px">Restaurer une sauvegarde</h3>
+    <p style="color:var(--mut);margin:0 0 12px">Choisis un fichier <b>smart-consulting-sauvegarde-….json</b>. Les dossiers du fichier sont ajoutés ou mis à jour ; ceux déjà dans le téléphone sont gardés.</p>
+    <label class="btn ghost" for="bk_file" style="display:inline-flex;align-items:center;cursor:pointer">Choisir le fichier…</label>
+    <input type="file" id="bk_file" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px">
+  </div>
+  <div class="panel">
+    <h3 style="margin-bottom:6px">Ton nom sur les documents</h3>
+    <p style="color:var(--mut);margin:0 0 12px">Il apparaît dans les lettres de mission, fiches et simulations copiées.</p>
+    <label for="nom_in" class="sr">Nom affiché</label>
+    <input id="nom_in" type="text" autocomplete="off" placeholder="Prénom NOM – Smart Consulting" style="width:100%;max-width:520px">
+    <div class="sp" style="margin-top:10px"><button class="btn g" type="button" id="nom_ok">Enregistrer le nom</button></div>
+  </div>
+  <p class="note">Attention : si tu désinstalles l'application, effaces les données de Chrome ou changes de téléphone sans sauvegarde, tes dossiers sont perdus.</p>
+</div></section>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const fmt=n=>isFinite(n)?Math.round(n).toLocaleString('fr-FR').replace(/\u202f/g,' ')+' DH':'–';
+const pct=n=>(isFinite(n)?(n*100).toFixed(1).replace('.',','):'–')+' %';
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('s');setTimeout(()=>e.classList.remove('s'),1800)};
+const copy=async t=>{try{await navigator.clipboard.writeText(t);toast('Texte copié')}catch(e){toast('Copie refusée : sélectionne le texte à la main')}};
+const v=i=>parseFloat($(i).value)||0;
+
+const ETAPES=['Premier appel','Lettre signée','Collecte pièces','Montage','Dossier remis','Clôturé'];
+const PROF={sal:'Salarié du privé',fon:'Fonctionnaire',ret:'Retraité',lib:'Profession libérale',mre:'MRE'};
+const AMAX={sal:65,fon:70,ret:75,lib:70,mre:65};
+const TYP={immo:'Crédit immobilier',conso:'Crédit consommation',rachat:'Rachat de crédits'};
+const P_BASE=['CIN (et du co-emprunteur)','Justificatif de domicile','Relevés bancaires des 6 derniers mois','Tableaux d\'amortissement des crédits en cours'];
+const P_PROF={
+ sal:['Attestation de travail récente','3 derniers bulletins de paie','Attestation de salaire','Relevé CNSS'],
+ fon:['Attestation de travail','3 derniers bulletins de solde / état d\'engagement','Numéro PPR / attestation de salaire'],
+ ret:['Attestation de pension (CMR, CNSS, RCAR ou CIMR)','Engagement de domicilier la pension à la banque','Relevés de pension récents'],
+ lib:['Déclarations fiscales des 2 ou 3 dernières années','Taxe professionnelle / inscription à l\'ordre','Relevés du compte professionnel 12 mois'],
+ mre:['Contrat de travail et 3 derniers bulletins','Avis d\'imposition du pays de résidence','Titre de séjour','Relevés du compte à l\'étranger 6 mois']
+};
+const P_ENT=['CIN du ou des dirigeants','Modèle J / registre de commerce','Statuts et PV de nomination du gérant','Identifiant fiscal, ICE et taxe professionnelle','Attestations de régularité fiscale et CNSS','Relevés bancaires des 12 derniers mois'];
+const CRED={
+ immo:{seg:'part',l:'Crédit immobilier (achat d\'un logement)',p:['Compromis ou promesse de vente','Titre foncier / certificat de propriété du bien','Plan et descriptif du logement','Attestation d\'aide au logement (si concerné)','Justificatif de l\'apport personnel','Devis d\'assurance décès-invalidité']},
+ constr:{seg:'part',l:'Crédit construction / achat de terrain',p:['Titre foncier / certificat de propriété du terrain','Plan cadastral et note de renseignements','Autorisation de construire et plans visés','Devis estimatif des travaux (architecte / entrepreneur)','Planning prévisionnel des travaux','Justificatif de l\'apport personnel']},
+ conso:{seg:'part',l:'Crédit consommation (prêt personnel)',p:['Facture pro forma ou devis si l\'objet est précis (travaux, équipement…)']},
+ auto:{seg:'part',l:'Crédit automobile',p:['Facture pro forma du concessionnaire','Copie de la carte grise (véhicule d\'occasion)','Attestation d\'assurance du véhicule']},
+ rachat:{seg:'part',l:'Rachat / regroupement de crédits',p:['Tableaux d\'amortissement des crédits à racheter','Attestations de capital restant dû','Contrats des crédits en cours']},
+ inv:{seg:'ent',l:'Crédit d\'investissement / équipement',p:['Bilans et CPC des 3 derniers exercices','Devis ou factures pro forma de l\'investissement','Business plan / étude de rentabilité','Plan de financement (apport + crédit)','Justificatif de l\'apport']},
+ tres:{seg:'ent',l:'Crédit de fonctionnement (caisse, escompte)',p:['Bilans et CPC des 3 derniers exercices','Situation comptable de l\'exercice en cours','Balance âgée clients et fournisseurs','Plan de trésorerie sur 12 mois','Principaux contrats ou bons de commande clients']},
+ intelaka:{seg:'ent',l:'Intelaka / programme avec garantie Tamwilcom',p:['Business plan du projet','Devis ou factures pro forma','Statut d\'auto-entrepreneur ou de société (selon le cas)','Justificatif de l\'apport (s\'il y en a)','Formulaire de demande de la banque et de Tamwilcom']},
+ leasing:{seg:'ent',l:'Leasing (crédit-bail)',p:['Bilans et CPC des 3 derniers exercices','Facture pro forma du matériel ou du véhicule','Fiche technique du bien']},
+ promo:{seg:'promo',l:'Crédit promoteur',p:['Titre foncier / certificat de propriété du terrain','Plan cadastral','Note de renseignements urbanistiques','Autorisation de construire et plans visés','Estimatif des travaux (architecte / BET)','Bilan prévisionnel de l\'opération','Plan de trésorerie de l\'opération','État de commercialisation (réservations, avances)','Justificatif des fonds propres injectés','Références des opérations déjà réalisées']},
+ caution:{seg:'promo',l:'Cautions de marchés publics',p:['Bilans des 3 derniers exercices','Avis d\'appel d\'offres et dossier du marché','Références de marchés réalisés (attestations)','Certificat de qualification et classification (BTP)','Moyens humains et matériels']}
+};
+const SECT={part:'Particuliers',ent:'Entreprises',promo:'Promoteurs et BTP'};
+const listFor=(typ,prof)=>{const c=CRED[typ];return c.seg==='part'?[['Pièces communes',P_BASE],['Selon le profil ('+PROF[prof]+')',P_PROF[prof]],['Selon le crédit',c.p]]:[['Pièces de l\'entreprise',P_ENT],['Selon le crédit',c.p]]};
+const pieces=m=>listFor(m.typ,m.prof).flatMap(x=>x[1]);
+
+let M=[];
+const SEG={all:'Tous',part:'Particuliers',ent:'Entreprises',promo:'Promoteurs'};
+let sel=null,flt='all',editId=null,col=null,live=false;
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lab=m=>{const c=CRED[m.typ];return m.seg==='part'?`${PROF[m.prof]||''} · ${c?c.l:''}`:(c?c.l:'')};
+const byId=id=>M.find(m=>m.id===id);
+const st=t=>{$('st').textContent=t};
+
+function kpis(){
+ const signe=M.filter(m=>m.e>0).reduce((s,m)=>s+(+m.px||0),0);
+ const enc=M.reduce((s,m)=>s+(m.ac?m.px/2:0)+(m.so?m.px/2:0),0);
+ const cours=M.filter(m=>m.e>0&&m.e<5).length,part=M.filter(m=>m.seg==='part').length;
+ $('kpis').innerHTML=[[cours,'dossiers en cours'],[part+' / '+M.length,'dossiers particuliers'],[fmt(signe),'honoraires signés'],[fmt(signe-enc),'reste à encaisser','hot']].map(([b,s,c])=>`<div class="kpi ${c||''}"><b>${b}</b><span>${s}</span></div>`).join('');
+}
+function dossiers(){
+ $('filt').innerHTML=Object.entries(SEG).map(([k,l])=>`<button type="button" data-f="${k}" aria-pressed="${k===flt}">${l} (${k==='all'?M.length:M.filter(m=>m.seg===k).length})</button>`).join('');
+ const vis=M.filter(m=>flt==='all'||m.seg===flt);
+ if(!vis.some(m=>m.id===sel))sel=vis[0]?.id??null;
+ $('steps').innerHTML=ETAPES.map((e,i)=>{const n=vis.filter(m=>m.e===i).length;return `<div class="step ${n?'on':''}"><b>${n}</b>${e}</div>`}).join('');
+ if(!M.length){
+  $('list').innerHTML=`<div class="empty"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#14213D"/><circle cx="32" cy="32" r="25" fill="none" stroke="#D9B566" stroke-width="1.6"/><text x="32" y="41" text-anchor="middle" font-family="Playfair Display,serif" font-weight="700" font-size="25" fill="#D9B566">SC</text></svg><h3 style="margin:10px 0 6px">Aucun dossier pour l'instant</h3><p style="color:var(--mut);margin:0 0 14px">Crée ton premier dossier : la liste des pièces et les documents se prépareront tout seuls.</p><button class="btn" type="button" data-new="1">+ Créer mon premier dossier</button></div>`;
+  $('detail').innerHTML=`<h3>Comment ça marche</h3><ol style="color:var(--mut);padding-left:20px;margin:8px 0 0"><li>Crée le dossier : client, profil, type de crédit, honoraires.</li><li>Coche les pièces au fur et à mesure qu'elles arrivent.</li><li>Fais avancer l'étape et note la prochaine action.</li><li>Dans Documents : lettre de mission, liste de pièces et fiche pour la banque.</li></ol>`;
+  return;
+ }
+ $('list').innerHTML=vis.length?vis.map(m=>`<button class="mi" type="button" data-i="${esc(m.id)}" aria-pressed="${m.id===sel}"><div class="r"><h3>${esc(m.c)}</h3><span class="tag ${m.e===2||m.e===3?'o':''}">${ETAPES[m.e]||''}</span></div><small>${esc(lab(m))} · ${fmt(+m.mt||0)}</small></button>`).join(''):`<p class="note">Aucun dossier dans cette catégorie.</p>`;
+ const m=byId(sel);if(!m){$('detail').innerHTML='';return}
+ const L=pieces(m),ok=m.ok||[],n=ok.filter(j=>j<L.length).length;
+ $('detail').innerHTML=`<h3>${esc(m.c)}</h3><small style="color:var(--mut)">${esc(m.det)}</small>
+ <div class="meta"><div>Type<b>${esc(lab(m))}</b></div><div>Montant demandé<b>${fmt(+m.mt||0)}</b></div><div>Honoraires<b>${fmt(+m.px||0)}</b></div><div>Délai<b>${esc(m.d||'–')}</b></div></div>
+ <label style="margin:6px 0">Étape<select id="x_e">${ETAPES.map((e,i)=>`<option value="${i}" ${i===m.e?'selected':''}>${e}</option>`).join('')}</select></label>
+ ${m.nx?`<div class="next"><b>Prochaine action :</b> ${esc(m.nx)}</div>`:''}
+ <div class="pay"><button type="button" class="tog" data-pay="ac" aria-pressed="${!!m.ac}">Acompte 50 % : ${m.ac?'payé':'en attente'}</button><button type="button" class="tog" data-pay="so" aria-pressed="${!!m.so}">Solde 50 % : ${m.so?'payé':'en attente'}</button></div>
+ <div style="font-size:14px">Pièces reçues : ${n} sur ${L.length}</div><div class="bar"><i style="width:${L.length?n/L.length*100:0}%"></i></div>
+ ${L.map((p,j)=>`<label class="chk"><input type="checkbox" data-j="${j}" ${ok.includes(j)?'checked':''}><span style="color:var(--ink)">${p}</span></label>`).join('')}
+ <div class="acts"><button class="btn ghost" type="button" id="x_ed">Modifier</button><button class="btn ghost" type="button" id="x_doc">Documents</button><button class="btn del" type="button" id="x_del">Supprimer</button></div>`;
+}
+function renderAll(){kpis();dossiers();docSel()}
+
+/* sauvegarde */
+const queue={};
+const KEY='sc_dossiers_v1';
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(M));return true}catch(e){toast('Échec de l\'enregistrement dans le téléphone');return false}}
+function stLocal(){st(M.length?`${M.length} dossier${M.length>1?'s':''} enregistré${M.length>1?'s':''} dans ce téléphone · fonctionne sans internet`:'Prêt · aucun dossier pour l\'instant · fonctionne sans internet')}
+function save(m){m.updated=Date.now();persist();stLocal();if(window.bkInfo)bkInfo()}
+function patch(id,f){const m=byId(id);if(!m)return;Object.assign(m,f);renderAll();save(m)}
+function remove(id){M=M.filter(m=>m.id!==id);sel=null;renderAll();persist();stLocal();if(window.bkInfo)bkInfo()}
+
+/* formulaire */
+const fTyp=()=>{const seg=$('f_seg').value,cur=$('f_typ').value;$('f_typ').innerHTML=Object.entries(CRED).filter(([,c])=>c.seg===seg).map(([k,c])=>`<option value="${k}">${c.l}</option>`).join('');if(CRED[cur]?.seg===seg)$('f_typ').value=cur;$('f_profl').classList.toggle('hid',seg!=='part')};
+$('f_prof').innerHTML=Object.entries(PROF).map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
+$('f_e').innerHTML=ETAPES.map((e,i)=>`<option value="${i}">${e}</option>`).join('');
+$('f_seg').addEventListener('change',fTyp);
+function openForm(m){editId=m?.id||null;$('fm_t').textContent=m?'Modifier le dossier':'Nouveau dossier';
+ $('f_c').value=m?.c||'';$('f_seg').value=m?.seg||'part';fTyp();$('f_prof').value=m?.prof||'sal';$('f_typ').value=m?.typ||$('f_typ').value;
+ $('f_det').value=m?.det||'';$('f_mt').value=m?.mt??'';$('f_px').value=m?.px??'';$('f_d').value=m?.d||'';$('f_e').value=m?.e??0;$('f_nx').value=m?.nx||'';
+ $('fm').hidden=false;$('fm').scrollIntoView({block:'start'});$('f_c').focus()}
+$('new').addEventListener('click',()=>openForm());
+$('f_x').addEventListener('click',()=>{$('fm').hidden=true});
+$('fm').addEventListener('submit',e=>{e.preventDefault();const c=$('f_c').value.trim();if(!c){$('f_c').focus();return}
+ const seg=$('f_seg').value,d={c,seg,prof:seg==='part'?$('f_prof').value:null,typ:$('f_typ').value,det:$('f_det').value.trim(),mt:+$('f_mt').value||0,px:+$('f_px').value||0,d:$('f_d').value.trim(),e:+$('f_e').value,nx:$('f_nx').value.trim()};
+ let m=editId&&byId(editId);
+ if(m){if(m.typ!==d.typ||m.prof!==d.prof||m.seg!==d.seg)d.ok=[];Object.assign(m,d)}
+ else{const id='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);m={id,...d,ok:[],ac:false,so:false,created:Date.now()};M.unshift(m)}
+ sel=m.id;flt='all';$('fm').hidden=true;$('fm').reset();renderAll();save(m);toast('Dossier enregistré')});
+
+$('filt').addEventListener('click',e=>{const b=e.target.closest('button');if(b){flt=b.dataset.f;dossiers()}});
+$('list').addEventListener('click',e=>{if(e.target.closest('[data-new]'))return openForm();const b=e.target.closest('.mi');if(b){sel=b.dataset.i;dossiers()}});
+$('detail').addEventListener('change',e=>{const m=byId(sel);if(!m)return;
+ if(e.target.id==='x_e')return patch(m.id,{e:+e.target.value});
+ const j=+e.target.dataset.j,ok=m.ok||[];patch(m.id,{ok:e.target.checked?[...new Set([...ok,j])]:ok.filter(x=>x!==j)})});
+let delArm=0;
+$('detail').addEventListener('click',e=>{const m=byId(sel);if(!m)return;const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.pay)return patch(m.id,{[t.dataset.pay]:!m[t.dataset.pay]});
+ if(t.id==='x_ed')return openForm(m);
+ if(t.id==='x_doc'){$('d_cli').value=m.id;document.querySelector('#tabs [data-t=docs]').click();return}
+ if(t.id==='x_del'){if(Date.now()-delArm<4000){remove(m.id);toast('Dossier supprimé')}else{delArm=Date.now();t.textContent='Confirmer la suppression ?'}}});
+
+/* chargement (stockage du téléphone) */
+try{const raw=localStorage.getItem(KEY);M=raw?JSON.parse(raw).filter(m=>m&&m.c):[]}catch(e){M=[];st('Stockage indisponible : vérifie que Chrome n\'est pas en navigation privée.')}
+M.sort((a,b)=>(b.created||0)-(a.created||0));
+stLocal();renderAll();
+try{navigator.storage?.persist?.()}catch(e){}
+
+/* Pièces */
+let pseg='part';
+function pcFill(){
+ $('pc_seg').innerHTML=Object.entries(SECT).map(([k,l])=>`<button type="button" data-s="${k}" aria-pressed="${k===pseg}">${l}</button>`).join('');
+ const cur=$('pc_typ').value;
+ $('pc_typ').innerHTML=Object.entries(CRED).filter(([,c])=>c.seg===pseg).map(([k,c])=>`<option value="${k}">${c.l}</option>`).join('');
+ if(CRED[cur]?.seg===pseg)$('pc_typ').value=cur;
+ $('pc_profl').hidden=pseg!=='part';
+ pcList();
+}
+function pcList(){
+ const L=listFor($('pc_typ').value,$('pc_prof').value),n=L.reduce((s,x)=>s+x[1].length,0);
+ $('pc_list').innerHTML=L.map(([t,a])=>`<div class="panel"><h3 style="margin-bottom:6px">${t}</h3>${a.map(p=>`<label class="chk"><input type="checkbox"><span style="color:var(--ink)">${p}</span></label>`).join('')}</div>`).join('');
+ $('pc_n').textContent=n+' pièces au total';
+}
+$('pc_prof').innerHTML=Object.entries(PROF).map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
+$('pc_seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pseg=b.dataset.s;pcFill()}});
+$('pc_typ').addEventListener('change',pcList);$('pc_prof').addEventListener('change',pcList);
+$('pc_copy').addEventListener('click',()=>{const c=CRED[$('pc_typ').value],L=listFor($('pc_typ').value,$('pc_prof').value),nom=$('pc_nom').value.trim();
+ copy(`Bonjour${nom?' '+nom:''},
+
+Pour monter votre dossier (${c.l}), merci de m'envoyer les documents suivants :
+
+${L.map(([t,a])=>t+' :\n'+a.map(p=>'☐ '+p).join('\n')).join('\n\n')}
+
+Vous pouvez me les envoyer en photo nette ou en PDF.
+
+${NOM}`)});
+
+/* Simulateur */
+const SIM={
+ immo:{m:'a',mt:600000,tx:5.2,du:25,ass:.35,fd:1500},
+ constr:{m:'a',mt:500000,tx:5.5,du:20,ass:.35,fd:1500,dif:12},
+ conso:{m:'a',mt:80000,tx:7.5,du:5,ass:.5,fd:500},
+ auto:{m:'a',mt:150000,tx:7,du:5,ass:.4,fd:800},
+ rachat:{m:'a',mt:200000,tx:6.5,du:10,ass:.45,fd:1000},
+ inv:{m:'a',mt:800000,tx:6.5,du:7,ass:0,fd:3000,dif:6},
+ intelaka:{m:'a',mt:300000,tx:2,du:7,ass:0,fd:0,dif:12},
+ leasing:{m:'l',mt:400000,tx:7.5,du:5,fd:2000,apl:10,vr:1},
+ tres:{m:'t',mt:300000,tx:7,mo:12,ut:60},
+ promo:{m:'p',mt:6000000,tx:6.5,mo:30,ut:55,ce:.5,fd:10000},
+ caution:{m:'c',mt:5000000,mo:12,cc:1.5}
+};
+const CT={def:[3,'Caution définitive : % du montant du marché'],rg:[7,'Retenue de garantie : % du montant du marché'],av:[10,'Restitution d\'avance : % du marché (montant de l\'avance)'],prov:[1.5,'Caution provisoire : % du marché (montant fixé par le dossier d\'appel d\'offres)']};
+const MTL={a:'Montant emprunté (DH)',l:'Valeur du bien HT (DH)',t:'Autorisation de découvert (DH)',p:'Montant du crédit promoteur (DH)',c:'Montant du marché (DH)'};
+$('s_typ').innerHTML=Object.entries(SECT).map(([g,gl])=>`<optgroup label="${gl}">${Object.entries(CRED).filter(([k,c])=>c.seg===g).map(([k,c])=>`<option value="${k}">${c.l}</option>`).join('')}</optgroup>`).join('');
+function simLoad(){const k=$('s_typ').value,d=SIM[k];
+ for(const f of ['mt','tx','du','mo','ass','fd','apl','vr','ut','ce','cc','dif'])$('s_'+f).value=d[f]??0;
+ $('s_per').value='12';$('s_mode').value='c';$('s_ct').value='def';$('s_cp').value=CT.def[0];simu()}
+const v0=i=>Math.max(parseFloat($(i).value)||0,0);
+function irr(flows){let lo=-0.99,hi=1;const f=r=>flows.reduce((s,c,i)=>s+c/(1+r)**i,0);if(f(lo)*f(hi)>0)return NaN;for(let k=0;k<200;k++){const m=(lo+hi)/2;f(lo)*f(m)<=0?hi=m:lo=m}return (lo+hi)/2}
+let SIMTXT='';
+function simu(){
+ const k=$('s_typ').value,mode=SIM[k].m,c=CRED[k];
+ document.querySelectorAll('#simu [data-m]').forEach(l=>l.classList.toggle('hid',!l.dataset.m.split(' ').includes(mode)));
+ $('s_mtl').textContent=MTL[mode];
+ const P=v0('s_mt'),ta=v0('s_tx')/100,fd=v0('s_fd');let big,R=[],bars=[],rows=[],txt=[];
+ $('s_tw').hidden=mode!=='a';
+ if(mode==='a'){
+  const per=+$('s_per').value,n=Math.round(v0('s_du')*per),d=Math.min(Math.round(v0('s_dif')*per/12),Math.max(n-1,0)),r=ta/per,ap=v0('s_ass')/100/per,dg=$('s_mode').value==='d';
+  let crd=P,T=[],ti=0,tas=0,first=0,last=0;const na=n-d,pmt=na>0?(r?P*r/(1-(1+r)**-na):P/na):0;
+  for(let i=1;i<=n;i++){const it=crd*r,as=P*ap;let cap=i<=d?0:(dg?P/na:pmt-it);cap=Math.min(cap,crd);crd-=cap;ti+=it;tas+=as;const ech=it+cap+as;T.push({i,it,cap,as,ech,crd});if(i===d+1)first=ech;last=ech}
+  const tot=T.reduce((s,x)=>s+x.ech,0),teg=irr([P-fd,...T.map(x=>-x.ech)]),tegA=isFinite(teg)?(1+teg)**per-1:NaN;
+  const pl={12:'Mensualité',4:'Trimestrialité',2:'Semestrialité',1:'Annuité'}[per];
+  big=`<span>${pl}${dg?' (première)':''}${d?' après le différé':''}</span><b>${fmt(first)}</b><span>${c.l} · ${fmt(P)} sur ${v0('s_du')} ans à ${pct(ta)}${d?` · différé de ${v0('s_dif')} mois à ${fmt(T[0]?.ech||0)}`:''}</span>`;
+  R=[[fmt(ti),'Total des intérêts'],[fmt(tas),'Total assurance'],[fmt(fd),'Frais de dossier'],[fmt(ti+tas+fd),'Coût total du crédit','acc'],[fmt(tot),'Total remboursé'],[pct(tegA),'TEG approché (assurance et frais compris)']];
+  if(dg)R.splice(1,0,[fmt(last),'Dernière échéance']);
+  bars=[['Capital',P],['Intérêts',ti,'m'],['Assurance',tas,'m'],['Frais',fd,'m']];
+  const Y={};T.forEach(x=>{const y=Math.ceil(x.i/per);Y[y]=Y[y]||{e:0,it:0,cap:0,as:0,crd:0};Y[y].e+=x.ech;Y[y].it+=x.it;Y[y].cap+=x.cap;Y[y].as+=x.as;Y[y].crd=x.crd});
+  rows=Object.entries(Y);
+  $('s_tab').className='stack';
+  $('s_tab').innerHTML=`<thead><tr><th>Année</th><th>Échéances</th><th>Intérêts</th><th>Capital</th><th>Assurance</th><th>Reste dû</th></tr></thead><tbody>${rows.map(([y,o])=>`<tr><td>${y}</td><td>${fmt(o.e)}</td><td>${fmt(o.it)}</td><td>${fmt(o.cap)}</td><td>${fmt(o.as)}</td><td>${fmt(Math.max(o.crd,0))}</td></tr>`).join('')}</tbody>`;
+  txt=[`${pl} : ${fmt(first)}`,`Montant : ${fmt(P)} sur ${v0('s_du')} ans à ${pct(ta)}`,d?`Différé : ${v0('s_dif')} mois (échéance de ${fmt(T[0]?.ech||0)}, intérêts et assurance seuls)`:'',`Total des intérêts : ${fmt(ti)}`,`Assurance : ${fmt(tas)}`,`Frais de dossier : ${fmt(fd)}`,`Coût total du crédit : ${fmt(ti+tas+fd)}`,`TEG approché : ${pct(tegA)}`];
+ }
+ if(mode==='l'){
+  const n=Math.round(v0('s_du')*12),r=ta/12,apl=P*v0('s_apl')/100,vr=P*v0('s_vr')/100,fin=P-apl;
+  const L=n?(r?(fin-vr/(1+r)**n)*r/(1-(1+r)**-n):(fin-vr)/n):0,tot=apl+L*n+vr+fd;
+  big=`<span>Loyer mensuel HT</span><b>${fmt(L)}</b><span>Bien de ${fmt(P)} sur ${v0('s_du')} ans · premier loyer ${fmt(apl)} · option d'achat ${fmt(vr)}</span>`;
+  R=[[fmt(apl),'Premier loyer majoré'],[fmt(L*n),'Total des loyers'],[fmt(vr),'Valeur résiduelle (option d\'achat)'],[fmt(tot-P),'Coût du leasing','acc'],[fmt(tot),'Total décaissé'],[pct(P?(tot-P)/P:0),'Surcoût par rapport au prix']];
+  bars=[['Prix du bien',P],['Coût du leasing',tot-P,'m']];
+  txt=[`Loyer mensuel HT : ${fmt(L)}`,`Premier loyer majoré : ${fmt(apl)}`,`Option d'achat : ${fmt(vr)}`,`Coût du leasing : ${fmt(tot-P)}`];
+ }
+ if(mode==='t'){
+  const mo=v0('s_mo'),u=v0('s_ut')/100,ag=P*u*ta*mo/12;
+  big=`<span>Agios estimés sur ${mo} mois</span><b>${fmt(ag)}</b><span>Autorisation ${fmt(P)} utilisée en moyenne à ${pct(u)}, soit ${fmt(P*u)}</span>`;
+  R=[[fmt(ag/mo),'Agios par mois','acc'],[fmt(P*u),'Utilisation moyenne'],[pct(ta),'Taux annuel']];
+  bars=[['Utilisation moyenne',P*u],['Agios',ag,'m']];
+  txt=[`Agios estimés : ${fmt(ag)} sur ${mo} mois (${fmt(ag/mo)} par mois)`,`Utilisation moyenne : ${fmt(P*u)}`];
+ }
+ if(mode==='p'){
+  const mo=v0('s_mo'),u=v0('s_ut')/100,it=P*u*ta*mo/12,ce=P*v0('s_ce')/100*mo/12,tot=it+ce+fd;
+  big=`<span>Coût financier de l'opération</span><b>${fmt(tot)}</b><span>Crédit de ${fmt(P)} sur ${mo} mois, utilisé en moyenne à ${pct(u)} (déblocage progressif, remboursement par les ventes)</span>`;
+  R=[[fmt(it),'Intérêts estimés'],[fmt(ce),'Commission d\'engagement'],[fmt(fd),'Frais de dossier'],[pct(P?tot/P:0),'Coût en % du crédit','acc']];
+  bars=[['Intérêts',it,'m'],['Commission',ce,'m'],['Frais',fd,'m']];
+  txt=[`Coût financier estimé : ${fmt(tot)}`,`Intérêts : ${fmt(it)} · commission : ${fmt(ce)} · frais : ${fmt(fd)}`,`À reporter en « frais financiers » du bilan d'opération.`];
+ }
+ if(mode==='c'){
+  const ct=$('s_ct').value;$('s_cpl').textContent=CT[ct][1];
+  const mo=v0('s_mo'),cau=P*v0('s_cp')/100,com=cau*v0('s_cc')/100*mo/12;
+  big=`<span>Coût de la caution sur ${mo} mois</span><b>${fmt(com)}</b><span>Caution de ${fmt(cau)} pour un marché de ${fmt(P)}</span>`;
+  R=[[fmt(cau),'Montant de la caution'],[fmt(com/Math.max(mo/3,1)),'Coût par trimestre','acc'],[(P?(com/P*100).toFixed(2).replace('.',','):'0')+' %','Coût en % du marché']];
+  bars=[['Caution',cau],['Commission',com,'m']];
+  txt=[`${$('s_ct').selectedOptions[0].text} : ${fmt(cau)}`,`Commission estimée : ${fmt(com)} sur ${mo} mois`];
+ }
+ $('s_big').className='big';$('s_big').innerHTML=big;
+ $('s_res').innerHTML=R.map(([b,s,c])=>`<div class="${c||''}"><b>${b}</b><span>${s}</span></div>`).join('');
+ const mx=Math.max(...bars.map(b=>b[1]),1);
+ $('s_rows').innerHTML=bars.map(([l,x,cl])=>`<div class="row ${cl||''}"><span>${l}</span><div class="t"><i style="width:${x/mx*100}%"></i></div><em>${fmt(x)}</em></div>`).join('');
+ $('s_note').textContent=mode==='c'?'Pourcentages de caution usuels pour les marchés publics, à vérifier dans le cahier des charges (CPS) de chaque marché. La commission dépend de la banque.':mode==='p'?'Estimation simplifiée : les intérêts sont calculés sur l\'utilisation moyenne du crédit pendant la durée de l\'opération. Le vrai coût dépend du rythme des travaux et des ventes.':mode==='t'?'Estimation simplifiée sur l\'utilisation moyenne. Les banques ajoutent souvent des commissions (plus fort découvert, tenue de compte).':'Simulation indicative : le taux, l\'assurance et les frais réels dépendent de la banque et du profil. Le TEG approché inclut intérêts, assurance et frais de dossier.';
+ SIMTXT=`SIMULATION – ${c.l.toUpperCase()}\n\n${txt.filter(Boolean).join('\n')}\n\nSimulation indicative, sous réserve de l'accord et des conditions de la banque.\n${NOM}`;
+}
+$('s_typ').addEventListener('change',simLoad);
+document.querySelectorAll('#simu input,#simu select:not(#s_typ)').forEach(i=>i.addEventListener('input',simu));
+$('s_ct').addEventListener('change',()=>{$('s_cp').value=CT[$('s_ct').value][0];simu()});
+$('s_copy').addEventListener('click',()=>copy(SIMTXT));
+
+/* Particuliers */
+let PR={};
+function part(){
+ const prof=$('p_prof').value,typ=$('p_typ').value,age=v('p_age');
+ $('p_immo').hidden=typ!=='immo';$('p_rach').hidden=typ!=='rachat';
+ const rev=v('p_rev')+v('p_rev2')+v('p_aut'),enc=typ==='rachat'?0:v('p_enc');
+ const te=v('p_te')/100,mMax=Math.max(rev*te-enc,0);
+ const dReste=Math.max(v('p_amax')-age,0),du=Math.min(v('p_du'),dReste),n=du*12,r=v('p_tx')/1200,a=v('p_ass')/1200;
+ const k=n?(r?r/(1-(1+r)**-n):1/n)+a:0,cap=k?mMax/k:0;
+ let besoin=0,aide=0,frais=0,prix=v('p_prix');
+ if(typ==='immo'){frais=prix*v('p_fr')/100;aide=$('p_aide').checked?(prix<=300000?100000:prix<=700000?70000:0):0;besoin=Math.max(prix+frais-v('p_app')-aide,0)}
+ else besoin=typ==='rachat'?v('p_crd'):0;
+ const mensProj=typ==='conso'?mMax:k*besoin;
+ const teApres=rev?(enc+mensProj)/rev:0;
+ const rav=rev-enc-mensProj,saut=mensProj-v('p_loy');
+ const big=$('p_big');
+ if(typ==='conso'){big.className='big';big.innerHTML=`<span>Montant maximum empruntable</span><b>${fmt(cap)}</b><span>sur ${du} ans, mensualité de ${fmt(mMax)} assurance comprise</span>`}
+ else{const ok=cap>=besoin;big.className='big '+(ok?'good':'bad');big.innerHTML=`<span>${typ==='immo'?'Montant à financer':'Capital à racheter'} : ${fmt(besoin)}</span><b>${ok?'Finançable':'Au-dessus de la capacité'}</b><span>Capacité maximale : ${fmt(cap)} sur ${du} ans${ok?'':' · il manque '+fmt(besoin-cap)}</span>`}
+ const R=[[fmt(mMax),'Mensualité maximum','acc'],[du+' ans','Durée possible'+(du<v('p_du')?' (limitée par l\'âge)':'')],[fmt(rev),'Revenus du foyer'],[fmt(rav),'Reste à vivre']];
+ if(typ==='immo')R.push([fmt(aide),'Aide directe au logement'],[fmt(frais),'Frais d\'acquisition'],[fmt(saut),'Saut de charge (vs loyer)']);
+ if(typ==='rachat')R.push([fmt(v('p_enc')),'Mensualités actuelles'],[fmt(mensProj),'Nouvelle mensualité'],[fmt(v('p_enc')-mensProj),'Gain mensuel']);
+ $('p_res').innerHTML=R.map(([b,s,c])=>`<div class="${c||''}"><b>${b}</b><span>${s}</span></div>`).join('');
+ $('p_g').style.width=Math.min(teApres,1)*100+'%';$('p_gs').style.left=te*100+'%';
+ $('p_g').style.background=teApres>te?'var(--ko)':'light-dark(#14213D,#8fa6d1)';
+ $('p_gt').textContent=`${pct(teApres)} des revenus (repère orange : seuil de ${pct(te)})`;
+ const W=[];
+ if(prof==='ret')W.push('Retraité : la durée est limitée par l\'âge en fin de crédit (souvent 73 à 78 ans selon la banque). L\'assurance décès est plus chère et parfois refusée au-delà d\'un certain âge.');
+ if(prof==='fon')W.push('Fonctionnaire : profil apprécié des banques (emploi stable), souvent avec des conventions et un prélèvement de la mensualité sur le salaire.');
+ if(prof==='lib')W.push('Profession libérale : les banques retiennent souvent la moyenne des revenus déclarés sur 2 à 3 ans, pas le meilleur mois.');
+ if(prof==='mre')W.push('MRE : les banques demandent souvent un apport plus élevé et vérifient les revenus dans le pays de résidence.');
+ if(rav<3000*(v('p_rev2')?1.5:1))W.push('Reste à vivre faible : la banque peut refuser même sous le seuil d\'endettement.');
+ $('p_warn').hidden=!W.length;$('p_warn').innerHTML=W.map(w=>'• '+w).join('<br>');
+ PR={prof,typ,age,rev,enc,mMax,du,cap,besoin,aide,frais,prix,teApres,rav,saut,tx:v('p_tx'),app:v('p_app')};
+ if($('d_typ').value==='fiche')docs();
+}
+$('p_prof').addEventListener('change',()=>{$('p_amax').value=AMAX[$('p_prof').value];if($('p_prof').value==='ret'){$('p_age').value=66;$('p_du').value=7}part()});
+$('p_typ').addEventListener('change',()=>{const t=$('p_typ').value;$('p_du').value=t==='immo'?25:t==='conso'?5:10;$('p_tx').value=t==='immo'?5.2:t==='conso'?7.5:6.5;part()});
+document.querySelectorAll('#part input').forEach(i=>i.addEventListener('input',part));
+
+/* Entreprises */
+let ann=0;
+function credit(){
+ const P=v('c_mt'),r=v('c_tx')/1200,n=v('c_du')*12;
+ const m=n?(r?P*r/(1-(1+r)**-n):P/n):0;ann=m*12;
+ $('c_res').innerHTML=[[fmt(m),'Mensualité','acc'],[fmt(ann),'Annuité'],[fmt(m*n-P),'Coût total des intérêts'],[fmt(m*n),'Total remboursé']].map(([b,s,c])=>`<div class="${c||''}"><b>${b}</b><span>${s}</span></div>`).join('');
+ ratios();
+}
+function ratios(){
+ const caf=v('r_caf'),dft=v('r_df')+v('c_mt'),antot=v('r_an')+ann;
+ const T=[
+  ['Autonomie financière',v('r_tb')?v('r_cp')/v('r_tb'):0,x=>x>=.2,pct,'Capitaux propres / total bilan : au moins 20 à 25 %'],
+  ['Capacité de remboursement',caf?dft/caf:Infinity,x=>x<=4,x=>isFinite(x)?x.toFixed(1).replace('.',',')+' ans':'–','Dettes financières (nouveau crédit compris) / CAF : 4 ans maximum'],
+  ['Couverture des annuités',antot?caf/antot:0,x=>x>=1.2,x=>x.toFixed(2).replace('.',','),'CAF / annuités (nouveau crédit compris) : au moins 1,2'],
+  ['Marge d\'EBE',v('r_ca')?v('r_ebe')/v('r_ca'):0,x=>x>=.08,pct,'EBE / chiffre d\'affaires : selon le secteur, souvent 8 % et plus']
+ ];
+ $('r_res').innerHTML=T.map(([l,x,ok,f,h])=>`<div class="v ${ok(x)?'':'bad'}"><b>${l}</b><span><b>${f(x)}</b> ${ok(x)?'✓ correct':'⚠ à justifier'}</span><small>${h}</small></div>`).join('');
+}
+document.querySelectorAll('#ent input').forEach(i=>i.addEventListener('input',credit));
+
+/* Promoteurs */
+function bilan(){
+ const ter=v('b_ter'),acq=ter*v('b_fa')/100,con=v('b_sp')*v('b_cc'),et=con*v('b_et')/100,imp=con*v('b_imp')/100,ca=v('b_sv')*v('b_pv'),com=ca*v('b_com')/100,ff=v('b_ff');
+ const tot=ter+acq+con+et+imp+com+ff,mg=ca-tot,fp=v('b_fp'),bes=Math.max(tot-fp,0);
+ $('b_res').innerHTML=[[fmt(ca),'Chiffre d\'affaires'],[fmt(tot),'Coût total'],[fmt(mg),'Marge','acc'],[pct(ca?mg/ca:0),'Marge sur CA','acc'],[fmt(bes),'Besoin de financement'],[pct(tot?fp/tot:0),'Fonds propres / coût']].map(([b,s,c])=>`<div class="${c||''}"><b>${b}</b><span>${s}</span></div>`).join('');
+ const R=[['Terrain + frais',ter+acq],['Construction',con],['Études, BET',et],['Imprévus',imp],['Commercialisation',com],['Frais financiers',ff],['Marge',mg,'m']],mx=Math.max(...R.map(r=>Math.abs(r[1])),1);
+ $('b_rows').innerHTML=R.map(([l,x,c])=>`<div class="row ${c||''}"><span>${l}</span><div class="t"><i style="width:${Math.max(x,0)/mx*100}%"></i></div><em>${fmt(x)}</em></div>`).join('');
+}
+document.querySelectorAll('#promo input').forEach(i=>i.addEventListener('input',bilan));
+
+/* Documents */
+let NOM='Smart Consulting';try{NOM=localStorage.getItem('sc_nom')||NOM}catch(e){}
+function docs(){
+ const t=$('d_typ').value;let s='';const m=byId($('d_cli').value);
+ if(!m&&t!=='fiche'){$('d_doc').textContent='Crée d\'abord un dossier dans l\'onglet Dossiers.';return ''}
+ if(t==='lettre')s=`LETTRE DE MISSION
+
+Entre : ${NOM} (ci-après « le Consultant »)
+Et : ${m.c} (ci-après « le Client »)
+
+1. Objet de la mission
+${lab(m)}${m.det?' – '+m.det:''}.
+Le Consultant analyse la situation financière du Client, prépare le dossier de financement et l'accompagne dans sa présentation aux établissements bancaires.
+
+2. Durée
+Délai indicatif de ${m.d||'…… jours'} à compter de la réception de l'ensemble des pièces.
+
+3. Honoraires
+Honoraires forfaitaires : ${fmt(m.px)}.
+– 50 % à la signature : ${fmt(m.px/2)}
+– 50 % à la remise du dossier : ${fmt(m.px/2)}
+
+4. Obligation de moyens
+Le Consultant est tenu à une obligation de moyens. La décision d'octroi du crédit appartient exclusivement à l'établissement bancaire. Un refus ne donne lieu à aucun remboursement des honoraires.
+
+5. Indépendance
+Le Consultant est rémunéré uniquement par le Client et ne perçoit aucune commission d'un établissement bancaire. Il ne collecte aucun fonds et ne signe aucun engagement au nom du Client.
+
+6. Confidentialité
+Toutes les informations et pièces transmises restent strictement confidentielles.
+
+7. Obligations du Client
+Fournir des informations exactes et complètes, et les pièces demandées dans les délais.
+
+Fait à ……………, le ……………
+
+Le Consultant                                   Le Client`;
+ else if(t==='fiche'){const p=PR;s=`FICHE DE SYNTHÈSE – DEMANDE DE ${TYP[p.typ].toUpperCase()}
+Préparée par ${NOM}
+
+Emprunteur : ${m&&m.seg==='part'?m.c:'……………'}
+Profil : ${PROF[p.prof]}, ${p.age} ans
+(chiffres repris de l'onglet Particuliers)
+
+1. Revenus et charges
+– Revenus nets du foyer : ${fmt(p.rev)} / mois
+${p.typ==='rachat'?`– Mensualités actuelles à regrouper : ${fmt(v('p_enc'))} / mois`:`– Crédits en cours : ${fmt(p.enc)} / mois`}
+– Taux d'endettement après projet : ${pct(p.teApres)}
+– Reste à vivre : ${fmt(p.rav)} / mois
+
+2. Le projet
+${p.typ==='immo'?`– Prix du logement : ${fmt(p.prix)}
+– Frais d'acquisition : ${fmt(p.frais)}
+– Apport personnel : ${fmt(p.app)}
+– Aide directe au logement : ${fmt(p.aide)}
+– Montant demandé : ${fmt(p.besoin)}`:`– Montant demandé : ${fmt(p.typ==='conso'?p.cap:p.besoin)}`}
+– Durée : ${p.du} ans, taux de référence ${String(p.tx).replace('.',',')} %
+
+3. Points forts
+– ${p.prof==='fon'?'Emploi stable dans la fonction publique':p.prof==='ret'?'Revenu de pension régulier et garanti':'Revenus réguliers justifiés'}
+– Taux d'endettement ${p.teApres<=v('p_te')/100?'dans les normes':'à justifier'}
+
+4. Points d'attention
+– ${p.prof==='ret'?'Âge en fin de crédit et assurance décès':'Aucun incident de paiement à signaler (à vérifier)'}
+
+Pièces jointes : voir liste.`}
+ else s=`Bonjour ${m.c},
+
+Pour monter votre dossier (${lab(m)}), merci de m'envoyer les documents suivants :
+
+${pieces(m).map(p=>'☐ '+p).join('\n')}
+
+Vous pouvez me les envoyer en photo nette ou en PDF. Je reste disponible pour toute question.
+
+${NOM}`;
+ $('d_doc').textContent=s;return s;
+}
+function docSel(){const cur=$('d_cli').value;$('d_cli').innerHTML=M.length?M.map(m=>`<option value="${esc(m.id)}">${esc(m.c)} – ${esc(lab(m))}</option>`).join(''):'<option value="">Aucun dossier</option>';if(byId(cur))$('d_cli').value=cur;if(!$('docs').hidden)docs()}
+$('d_cli').addEventListener('change',docs);$('d_typ').addEventListener('change',docs);
+$('d_copy').addEventListener('click',()=>copy(docs()));
+
+/* Offres */
+const PACKS=[
+ {o:'Offre 1 – PME et professionnels',l:[['Diagnostic de finançabilité','Entretien, analyse, note « finançable ou non »','1 000 – 1 500 DH'],['Dossier TPE / pro','Business plan, plan de financement, note banque','3 000 – 6 000 DH'],['Dossier PME','Investissement > 1 M DH, prévisionnel 5 ans','8 000 – 20 000 DH']]},
+ {o:'Offre 2 – Immobilier et BTP',l:[['Bilan d\'opération','Faisabilité, marge, besoin de financement','5 000 – 10 000 DH'],['Dossier crédit promoteur','Dossier complet avec plan de trésorerie','15 000 – 35 000 DH'],['Dossier cautions de marchés','Ligne de cautions pour le BTP','5 000 – 10 000 DH']]},
+ {o:'Offre 3 – Particuliers',l:[['Étude de capacité','Calcul d\'endettement, durée, conseils','300 – 500 DH'],['Dossier crédit consommation','Montage et préparation au rendez-vous','500 – 1 500 DH'],['Dossier crédit immobilier','Montage, aide au logement, comparaison de banques','2 000 – 5 000 DH'],['Rachat de crédits','Analyse des encours, dossier de regroupement','1 500 – 3 000 DH']]}
+];
+$('packs').innerHTML=PACKS.map(p=>`<div class="panel"><h3 style="margin-bottom:10px">${p.o}</h3><table><thead><tr><th>Pack</th><th>Prix</th></tr></thead><tbody>${p.l.map(([n,d,x])=>`<tr><td><b>${n}</b><br><span style="color:var(--mut);font-size:14px">${d}</span></td><td>${x}</td></tr>`).join('')}</tbody></table></div>`).join('');
+const LI=`Ex-directeur d'agence au Crédit du Maroc (12 ans en banque), aujourd'hui gérant d'une société de promotion immobilière.
+
+J'accompagne les particuliers (salariés, fonctionnaires, retraités, MRE), les PME et les promoteurs dans l'obtention de leurs financements : capacité d'emprunt, crédit immobilier, crédit consommation, rachat de crédits, dossier entreprise et crédit promoteur.
+
+Mon avantage : je connais les deux côtés du bureau. Je monte votre dossier comme le comité de crédit veut le voir.
+
+Premier échange gratuit : contactez-moi en message privé.`;
+$('li').textContent=LI;$('li_copy').addEventListener('click',()=>copy(LI));
+
+/* sauvegarde fichier */
+const bkName=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return`smart-consulting-sauvegarde-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`};
+const bkBlob=()=>new Blob([JSON.stringify({app:'smart-consulting',v:1,date:new Date().toISOString(),nom:NOM,dossiers:M},null,1)],{type:'application/json'});
+window.bkInfo=()=>{let last='';try{last=localStorage.getItem('sc_lastbk')||''}catch(e){}$('bk_info').textContent=`${M.length} dossier${M.length>1?'s':''} dans ce téléphone. `+(last?`Dernière sauvegarde : ${new Date(+last).toLocaleDateString('fr-FR')}.`:'Aucune sauvegarde faite pour l\'instant.')};
+const bkDone=()=>{try{localStorage.setItem('sc_lastbk',Date.now())}catch(e){}bkInfo()};
+const bkDl=()=>{const u=URL.createObjectURL(bkBlob()),a=document.createElement('a');a.href=u;a.download=bkName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);bkDone();toast('Fichier enregistré dans Téléchargements')};
+$('bk_dl').addEventListener('click',bkDl);
+$('bk_share').addEventListener('click',async()=>{const f=new File([bkBlob()],bkName(),{type:'application/json'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Sauvegarde Smart Consulting'});bkDone()}catch(e){if(e.name!=='AbortError')bkDl()}}else bkDl()});
+$('bk_file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const j=JSON.parse(await f.text());const L=Array.isArray(j)?j:j.dossiers;if(!Array.isArray(L))throw 0;
+  let n=0;for(const d of L){if(!d||!d.c||!d.id)continue;const i=M.findIndex(m=>m.id===d.id);if(i<0){M.push(d);n++}else if((d.updated||0)>=(M[i].updated||0)){M[i]=d;n++}}
+  M.sort((a,b)=>(b.created||0)-(a.created||0));persist();stLocal();renderAll();bkInfo();toast(`${n} dossier${n>1?'s':''} restauré${n>1?'s':''}`)}
+ catch(x){toast('Fichier non reconnu')}});
+$('nom_in').value=NOM==='Smart Consulting'?'':NOM;
+$('nom_ok').addEventListener('click',()=>{NOM=$('nom_in').value.trim()||'Smart Consulting';try{localStorage.setItem('sc_nom',NOM)}catch(e){}docs();toast('Nom enregistré')});
+bkInfo();
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!==b.dataset.t);if(b.dataset.t==='docs')docs();window.scrollTo({top:document.querySelector('nav').offsetTop})});
+
+renderAll();pcFill();simLoad();part();credit();bilan();docs();
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
