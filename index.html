@@ -129,30 +129,77 @@ td:last-child{white-space:nowrap;text-align:right}
 #fm[hidden],.hid{display:none}
 .st{font-size:14px;opacity:.85;margin:6px 0 16px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* menu vertical (style FFC Building) */
+:root{--pg:light-dark(#f2f4f7,#0b1726);--card:light-dark(#ffffff,#12243a)}
+body{background:var(--pg)}
+#side{position:fixed;inset:0 auto 0 0;width:268px;background:#14213D;color:#e6ebf3;display:flex;flex-direction:column;z-index:30;border-right:1px solid #22335a}
+.sb-logo{padding:18px 18px 6px;line-height:0}.sb-logo svg{width:190px;height:auto}
+.sb-st{display:flex;gap:8px;align-items:flex-start;margin:4px 18px 10px;font-size:12.5px;line-height:1.35;color:#b9c4d6}
+.sb-st i{flex:none;width:8px;height:8px;border-radius:50%;background:#D9B566;margin-top:4px}
+#tabs{flex:1;overflow-y:auto;overflow-x:hidden;position:static;background:none;border:0;padding:6px 10px 12px;display:flex;flex-direction:column;gap:2px}
+#tabs .grp{margin:16px 10px 6px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#8e9bb3}
+#tabs button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:#d9e0ec;font:500 15px Inter,sans-serif;text-align:left;padding:10px 12px;border-radius:10px;cursor:pointer;min-height:44px}
+#tabs button:hover{background:rgba(255,255,255,.07)}
+#tabs button[aria-selected=true]{background:#D9B566;color:#14213D;font-weight:600}
+#tabs svg,#upd svg,#burger svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tabs button:focus-visible,#upd:focus-visible,#burger:focus-visible{outline:2px solid #D9B566;outline-offset:2px}
+.sb-foot{border-top:1px solid #22335a;padding:10px}
+.me{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.06);border-radius:12px;padding:10px}
+.me b{flex:none;width:36px;height:36px;border-radius:50%;background:#D9B566;color:#14213D;display:grid;place-items:center;font:700 14px Inter,sans-serif}
+.me strong{display:block;font-size:14px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.me small{color:#9fb0c4;font-size:12px}
+#upd{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:#b9c4d6;font:500 14px Inter,sans-serif;padding:10px;margin-top:4px;border-radius:10px;cursor:pointer;min-height:44px}
+#app{min-height:100vh;margin-left:268px}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px max(3vw,16px);background:var(--pg);border-bottom:1px solid var(--line)}
+#burger{display:none;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);place-items:center;cursor:pointer}
+.crumb{margin:0;font-size:14px;color:var(--mut)}.crumb b{color:var(--ink)}
+.ph{font-family:Inter,sans-serif;font-size:clamp(26px,5vw,34px);font-weight:700;letter-spacing:-.01em;margin:0}
+.phs{color:var(--mut);margin:2px 0 16px}
+.kpis{margin-bottom:22px}
+.kpi{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.kpi.hot b{color:var(--or)}
+.panel{border:1px solid var(--line)}
+#scrim{position:fixed;inset:0;background:rgba(5,10,20,.45);z-index:25}
+@media (max-width:899px){
+ #app{margin-left:0}
+ #burger{display:grid}
+ #side{transform:translateX(-100%);transition:transform .22s ease;width:min(300px,86vw)}
+ #side.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.35)}
+}
+@media (min-width:900px){#scrim{display:none!important}}
 </style>
 </head>
 <body>
-<header class="band"><div class="wrap">
-  <h1 class="logo"><span class="sr">Smart Consulting</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 80" aria-hidden="true"><g transform="translate(0 8)"><circle cx="32" cy="32" r="30" fill="#22335a"/><circle cx="32" cy="32" r="25" fill="none" stroke="#D9B566" stroke-width="1.6"/><text x="32" y="41" text-anchor="middle" font-family="Playfair Display,serif" font-weight="700" font-size="25" fill="#D9B566">SC</text></g><text x="80" y="44" font-family="Playfair Display,serif" font-weight="700" font-size="31" fill="#fff">SMART</text><text x="81" y="64" font-family="Playfair Display,serif" font-weight="600" font-size="12.5" letter-spacing="3.6" fill="#D9B566">CONSULTING</text></svg></h1>
-  <p class="st" id="st">Chargement de tes dossiers…</p>
-  <div class="kpis" id="kpis"></div>
-</div></header>
-
-<nav role="tablist" id="tabs">
-  <button role="tab" data-t="dossiers" aria-selected="true">Dossiers</button>
-  <button role="tab" data-t="pieces" aria-selected="false">Pièces</button>
-  <button role="tab" data-t="simu" aria-selected="false">Simulateur</button>
-  <button role="tab" data-t="part" aria-selected="false">Particuliers</button>
-  <button role="tab" data-t="ent" aria-selected="false">Entreprises</button>
-  <button role="tab" data-t="promo" aria-selected="false">Promoteurs</button>
-  <button role="tab" data-t="docs" aria-selected="false">Documents</button>
-  <button role="tab" data-t="offres" aria-selected="false">Offres et tarifs</button>
-  <button role="tab" data-t="regl" aria-selected="false">Sauvegarde</button>
-</nav>
+<aside id="side" aria-label="Menu principal">
+ <div class="sb-logo"><span class="sr">Smart Consulting</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 80" aria-hidden="true"><g transform="translate(0 8)"><circle cx="32" cy="32" r="30" fill="#22335a"/><circle cx="32" cy="32" r="25" fill="none" stroke="#D9B566" stroke-width="1.6"/><text x="32" y="41" text-anchor="middle" font-family="Playfair Display,serif" font-weight="700" font-size="25" fill="#D9B566">SC</text></g><text x="80" y="44" font-family="Playfair Display,serif" font-weight="700" font-size="31" fill="#fff">SMART</text><text x="81" y="64" font-family="Playfair Display,serif" font-weight="600" font-size="12.5" letter-spacing="3.6" fill="#D9B566">CONSULTING</text></svg></div>
+ <p class="sb-st"><i aria-hidden="true"></i><span id="st">Chargement de tes dossiers…</span></p>
+ <nav id="tabs" aria-label="Sections">
+  <button type="button" data-t="dossiers" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Dossiers</span></button>
+  <button type="button" data-t="pieces" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17"/></svg><span>Pièces à fournir</span></button>
+  <button type="button" data-t="simu" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8.5 7h7M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg><span>Simulateur de crédit</span></button>
+  <p class="grp">Analyse du financement</p>
+  <button type="button" data-t="part" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 21a7.5 7.5 0 0 1 15 0"/></svg><span>Particuliers</span></button>
+  <button type="button" data-t="ent" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3"/></svg><span>Entreprises</span></button>
+  <button type="button" data-t="promo" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 9.5V20h14V9.5M10 20v-5h4v5"/></svg><span>Promoteurs</span></button>
+  <p class="grp">Documents et offres</p>
+  <button type="button" data-t="docs" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></svg><span>Documents</span></button>
+  <button type="button" data-t="offres" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9zM7.5 7.5h.01"/></svg><span>Offres et tarifs</span></button>
+  <p class="grp">Paramètres</p>
+  <button type="button" data-t="regl" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Sauvegarde</span></button>
+ </nav>
+ <div class="sb-foot">
+  <div class="me"><b id="me_i">SC</b><div><strong id="me_n">Smart Consulting</strong><small>Enregistré sur cet appareil</small></div></div>
+  <button type="button" id="upd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg><span>Actualiser l'application</span></button>
+ </div>
+</aside>
+<div id="scrim" hidden></div>
+<div id="app">
+<div class="top"><button type="button" id="burger" aria-label="Ouvrir le menu" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><p class="crumb">Accueil <span aria-hidden="true">›</span> <b id="crumb">Dossiers</b></p></div>
 
 <main>
 <!-- DOSSIERS -->
 <section id="dossiers" class="band"><div class="wrap">
+  <h1 class="ph">Tableau de bord</h1><p class="phs">Vue d'ensemble de tes dossiers et honoraires</p>
+  <div class="kpis" id="kpis"></div>
   <div class="sp" style="justify-content:space-between"><h2 style="margin:0">Tes dossiers</h2><button class="btn" id="new" type="button">+ Nouveau dossier</button></div>
   <form class="panel" id="fm" hidden>
     <h3 id="fm_t" style="margin-bottom:12px">Nouveau dossier</h3>
@@ -367,6 +414,7 @@ td:last-child{white-space:nowrap;text-align:right}
 </div></section>
 </main>
 <div id="toast" role="status"></div>
+</div>
 
 <script>
 {
@@ -787,9 +835,16 @@ $('bk_file').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
   M.sort((a,b)=>(b.created||0)-(a.created||0));persist();stLocal();renderAll();bkInfo();toast(`${n} dossier${n>1?'s':''} restauré${n>1?'s':''}`)}
  catch(x){toast('Fichier non reconnu')}});
 $('nom_in').value=NOM==='Smart Consulting'?'':NOM;if(NOM!=='Smart Consulting')$('nom_msg').textContent='✓ Nom actuel : '+NOM;
-$('nom_ok').addEventListener('click',()=>{NOM=$('nom_in').value.trim()||'Smart Consulting';try{localStorage.setItem('sc_nom',NOM)}catch(e){}$('nom_msg').textContent='✓ Nom enregistré : '+NOM+'. Il est gardé dans le téléphone, même sans internet.';$('nom_in').blur();try{docs()}catch(x){}toast('Nom enregistré')});
+$('nom_ok').addEventListener('click',()=>{NOM=$('nom_in').value.trim()||'Smart Consulting';try{localStorage.setItem('sc_nom',NOM)}catch(e){}meUpd();$('nom_msg').textContent='✓ Nom enregistré : '+NOM+'. Il est gardé dans le téléphone, même sans internet.';$('nom_in').blur();try{docs()}catch(x){}toast('Nom enregistré')});
 bkInfo();
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!==b.dataset.t);if(b.dataset.t==='docs')docs();window.scrollTo({top:document.querySelector('nav').offsetTop})});
+const side=$('side'),scrim=$('scrim'),burger=$('burger');
+const menu=o=>{side.classList.toggle('open',o);scrim.hidden=!o;burger.setAttribute('aria-expanded',o)};
+burger.addEventListener('click',()=>menu(!side.classList.contains('open')));
+scrim.addEventListener('click',()=>menu(false));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&side.classList.contains('open'))menu(false)});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;document.querySelectorAll('#tabs button[data-t]').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!==b.dataset.t);$('crumb').textContent=b.querySelector('span').textContent;if(b.dataset.t==='docs')docs();menu(false);window.scrollTo({top:0})});
+const meUpd=()=>{$('me_n').textContent=NOM;const w=NOM.replace(/–.*$/,'').trim().split(/\s+/).filter(Boolean);$('me_i').textContent=((w[0]||'S')[0]+(w[1]||w[0]||'C')[w[1]?0:1]).toUpperCase()};meUpd();
+$('upd').addEventListener('click',async()=>{toast('Mise à jour…');try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch(x){}location.reload()});
 
 renderAll();pcFill();simLoad();part();credit();bilan();docs();
 }

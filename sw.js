@@ -1,5 +1,5 @@
 // Smart Consulting – fonctionnement hors ligne
-const V = 'sc-v2';
+const V = 'sc-v3';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-touch-icon.png'];
 const FONTS = 'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap';
 
