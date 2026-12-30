@@ -158,6 +158,17 @@ body{background:var(--pg)}
 .kpi{background:var(--card);border:1px solid var(--line);color:var(--ink)}
 .kpi.hot b{color:var(--or)}
 .panel{border:1px solid var(--line)}
+.sb-q{position:relative;margin:2px 14px 8px}
+.sb-q>svg{position:absolute;left:11px;top:13px;width:18px;height:18px;fill:none;stroke:#8e9bb3;stroke-width:1.8;stroke-linecap:round;pointer-events:none}
+#q{width:100%;min-height:44px;border:1px solid #2c3f66;border-radius:10px;background:#1b2b4c;color:#fff;font:16px Inter,sans-serif;padding:10px 10px 10px 36px}
+#q::placeholder{color:#8e9bb3;font-size:14px}
+#q:focus{outline:2px solid #D9B566;outline-offset:1px}
+#q_res{margin-top:6px;background:#1b2b4c;border:1px solid #2c3f66;border-radius:12px;padding:6px;max-height:55vh;overflow-y:auto}
+#q_res button{display:block;width:100%;text-align:left;border:0;background:none;color:#e6ebf3;font:15px/1.3 Inter,sans-serif;padding:9px 10px;border-radius:8px;cursor:pointer;min-height:44px}
+#q_res button:hover,#q_res button.on{background:rgba(217,181,102,.18)}
+#q_res small{display:block;color:#9fb0c4;font-size:12.5px;margin-top:2px}
+#q_res em{font-style:normal;font-size:11px;font-weight:600;color:#D9B566;text-transform:uppercase;letter-spacing:.06em;display:block;margin:6px 10px 2px}
+#q_res p{margin:8px 10px;color:#9fb0c4;font-size:14px}
 #scrim{position:fixed;inset:0;background:rgba(5,10,20,.45);z-index:25}
 @media (max-width:899px){
  #app{margin-left:0}
@@ -172,6 +183,12 @@ body{background:var(--pg)}
 <aside id="side" aria-label="Menu principal">
  <div class="sb-logo"><span class="sr">Smart Consulting</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 80" aria-hidden="true"><g transform="translate(0 8)"><circle cx="32" cy="32" r="30" fill="#22335a"/><circle cx="32" cy="32" r="25" fill="none" stroke="#D9B566" stroke-width="1.6"/><text x="32" y="41" text-anchor="middle" font-family="Playfair Display,serif" font-weight="700" font-size="25" fill="#D9B566">SC</text></g><text x="80" y="44" font-family="Playfair Display,serif" font-weight="700" font-size="31" fill="#fff">SMART</text><text x="81" y="64" font-family="Playfair Display,serif" font-weight="600" font-size="12.5" letter-spacing="3.6" fill="#D9B566">CONSULTING</text></svg></div>
  <p class="sb-st"><i aria-hidden="true"></i><span id="st">Chargement de tes dossiers…</span></p>
+ <div class="sb-q" role="search">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg>
+  <label for="q" class="sr">Rechercher</label>
+  <input id="q" type="search" placeholder="Rechercher… (client, crédit, rubrique)" autocomplete="off" enterkeyhint="search" aria-controls="q_res">
+  <div id="q_res" role="listbox" hidden></div>
+ </div>
  <nav id="tabs" aria-label="Sections">
   <button type="button" data-t="dossiers" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Dossiers</span></button>
   <button type="button" data-t="pieces" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17"/></svg><span>Pièces à fournir</span></button>
@@ -845,6 +862,28 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&side.classList.contains('ope
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;document.querySelectorAll('#tabs button[data-t]').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!==b.dataset.t);$('crumb').textContent=b.querySelector('span').textContent;if(b.dataset.t==='docs')docs();menu(false);window.scrollTo({top:0})});
 const meUpd=()=>{$('me_n').textContent=NOM;const w=NOM.replace(/–.*$/,'').trim().split(/\s+/).filter(Boolean);$('me_i').textContent=((w[0]||'S')[0]+(w[1]||w[0]||'C')[w[1]?0:1]).toUpperCase()};meUpd();
 $('upd').addEventListener('click',async()=>{toast('Mise à jour…');try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch(x){}location.reload()});
+/* recherche */
+const nz=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let QR=[],qi=0;
+function qRun(){const q=nz($('q').value.trim()),box=$('q_res');if(!q){box.hidden=true;QR=[];return}
+ const w=q.split(/\s+/),hit=t=>{const n=nz(t);return w.every(x=>n.includes(x))};
+ const D=M.filter(m=>hit([m.c,CRED[m.typ]?.l,PROF[m.prof],m.det,m.nx,ETAPES[m.e]].join(' '))).slice(0,6).map(m=>({g:'Dossiers',l:m.c,sub:`${CRED[m.typ]?.l||''} · ${ETAPES[m.e]||''}`,go:()=>{goTab('dossiers');flt='all';sel=m.id;dossiers();setTimeout(()=>$('detail')?.scrollIntoView({block:'start'}),50)}}));
+ const R=[...document.querySelectorAll('#tabs button[data-t]')].filter(b=>hit(b.textContent)).map(b=>({g:'Rubriques',l:b.textContent.trim(),go:()=>goTab(b.dataset.t)}));
+ const C=Object.entries(CRED).filter(([k,c])=>hit(c.l+' '+SECT[c.seg])).slice(0,4).flatMap(([k,c])=>[
+  {g:'Pièces à fournir',l:c.l,sub:SECT[c.seg],go:()=>{goTab('pieces');pseg=c.seg;pcFill();$('pc_typ').value=k;pcList()}},
+  {g:'Simulateur',l:c.l,sub:'Simuler ce crédit',go:()=>{goTab('simu');$('s_typ').value=k;simLoad()}}]);
+ QR=[...D,...R,...C];qi=0;let g='';
+ box.innerHTML=QR.length?QR.map((r,i)=>(r.g!==g?`<em>${esc(g=r.g)}</em>`:'')+`<button type="button" role="option" data-i="${i}" class="${i?'':'on'}">${esc(r.l)}${r.sub?`<small>${esc(r.sub)}</small>`:''}</button>`).join(''):`<p>Aucun résultat pour « ${esc($('q').value.trim())} »</p>`;
+ box.hidden=false}
+function qGo(i){const r=QR[i];if(!r)return;$('q').value='';$('q_res').hidden=true;r.go()}
+const goTab=t=>document.querySelector(`#tabs [data-t="${t}"]`).click();
+$('q').addEventListener('input',qRun);
+$('q').addEventListener('keydown',e=>{const B=[...$('q_res').querySelectorAll('button')];
+ if(e.key==='Enter'){e.preventDefault();qGo(qi)}
+ else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!B.length)return;qi=(qi+(e.key==='ArrowDown'?1:-1)+B.length)%B.length;B.forEach((b,i)=>b.classList.toggle('on',i===qi));B[qi].scrollIntoView({block:'nearest'})}
+ else if(e.key==='Escape'){$('q').value='';qRun()}});
+$('q_res').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)qGo(+b.dataset.i)});
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(innerWidth<900)menu(true);$('q').focus()}});
 
 renderAll();pcFill();simLoad();part();credit();bilan();docs();
 }
